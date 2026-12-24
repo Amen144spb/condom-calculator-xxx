@@ -1,4 +1,4 @@
-[README (1).md](https://github.com/user-attachments/files/36813312/README.1.md)
+[README.md](https://github.com/user-attachments/files/36813312/README.1.md)
 # 🔥 XXX Latex Lab Pro
 
 Интерактивный веб-калькулятор для точного расчета номинальной ширины, длины, толщины и типа смазки презервативов с учетом анатомических параметров и сценария использования. 
