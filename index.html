@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XXX CONDOM LAB — Калькулятор размеров и свойств</title>
+<style>
+  :root {
+    --bg-dark: #09090d;
+    --foil-silver: linear-gradient(135deg, #2b2d38 0%, #15161c 45%, #343746 50%, #14151b 55%, #262833 100%);
+    --neon-pink: #ff0055;
+    --neon-cyan: #00f0ff;
+    --neon-gold: #ffd700;
+    --text-main: #f4f4f8;
+    --text-muted: #9a9cb0;
+    --border-foil: rgba(255, 255, 255, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(circle at 15% 20%, rgba(255, 0, 85, 0.15) 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.12) 0%, transparent 45%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  /* Увеличенная квадратная упаковка-фольга */
+  .condom-pack {
+    width: 100%;
+    max-width: 1280px;
+    background: var(--foil-silver);
+    border: 2px solid var(--border-foil);
+    border-radius: 36px;
+    box-shadow: 
+      0 22px 55px rgba(0, 0, 0, 0.85),
+      inset 0 0 28px rgba(255, 255, 255, 0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Зубчатые края упаковки сверху и снизу */
+  .serrated-edge {
+    height: 24px;
+    width: 100%;
+    background-image: linear-gradient(135deg, var(--bg-dark) 50%, transparent 50%), 
+                      linear-gradient(225deg, var(--bg-dark) 50%, transparent 50%);
+    background-position: top left, top left;
+    background-size: 16px 12px;
+    background-repeat: repeat-x;
+  }
+  .serrated-edge.bottom {
+    transform: rotate(180deg);
+  }
+
+  .foil-glare {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      45deg,
+      rgba(255,255,255,0) 40%,
+      rgba(255,255,255,0.04) 48%,
+      rgba(255,255,255,0.08) 50%,
+      rgba(255,255,255,0.04) 52%,
+      rgba(255,255,255,0) 60%
+    );
+    pointer-events: none;
+  }
+
+  .pack-inner {
+    padding: 20px 26px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Шапка */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .xxx-badge {
+    background: var(--neon-pink);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.35rem;
+    padding: 4px 11px;
+    border-radius: 6px;
+    letter-spacing: 1.5px;
+    box-shadow: 0 0 14px rgba(255, 0, 85, 0.7);
+  }
+
+  h1 {
+    font-size: 1.3rem;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .about-link {
+    background: rgba(255, 0, 85, 0.16);
+    border: 1px solid var(--neon-pink);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .about-link:hover {
+    background: var(--neon-pink);
+    box-shadow: 0 0 12px rgba(255, 0, 85, 0.55);
+  }
+
+  .pack-meta {
+    font-size: 0.7rem;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: rgba(0, 240, 255, 0.05);
+    text-align: right;
+    line-height: 1.25;
+  }
+
+  /* Основная 2-колоночная компоновка */
+  .main-workspace {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 840px) {
+    .main-workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .left-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-box {
+    background: rgba(10, 11, 16, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  .section-title {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--neon-pink);
+    margin-bottom: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .two-col-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .control-group {
+    margin-bottom: 12px;
+  }
+
+  .control-group:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+
+  .val-display {
+    color: var(--neon-cyan);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--neon-pink);
+    cursor: pointer;
+    height: 6px;
+    background: #2a2c38;
+    border-radius: 4px;
+  }
+
+  .sub-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    background: #161822;
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 7px;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+  }
+
+  select:focus {
+    border-color: var(--neon-cyan);
+  }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .chip {
+    background: #161822;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 16px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .chip:hover {
+    border-color: var(--neon-pink);
+    color: #fff;
+  }
+
+  .chip.active {
+    background: rgba(255, 0, 85, 0.22);
+    border-color: var(--neon-pink);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Правая колонка: Результат */
+  .result-card {
+    background: linear-gradient(145deg, #11121a 0%, #1a121d 100%);
+    border: 2px solid var(--neon-pink);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 0 22px rgba(255, 0, 85, 0.18);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .result-header h2 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #fff;
+  }
+
+  .size-tag {
+    background: var(--neon-gold);
+    color: #000;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .spec-item {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 10px 12px;
+    border-radius: 8px;
+    border-left: 3px solid var(--neon-cyan);
+  }
+
+  .spec-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .spec-value {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .verdict-box {
+    background: rgba(0, 240, 255, 0.07);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .verdict-box strong {
+    color: var(--neon-cyan);
+  }
+
+  .warning-alert {
+    background: rgba(255, 0, 85, 0.16);
+    border: 1px solid var(--neon-pink);
+    color: #ffb3c6;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  .visual-condom-wrap {
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .visual-caption {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .condom-svg-container {
+    width: 100%;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 6px;
+  }
+
+  /* Нижняя полоса пачки без штрихкода */
+  .pack-footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pack-footer a {
+    color: var(--neon-cyan);
+    text-decoration: none;
+  }
+
+  .pack-footer a:hover {
+    text-decoration: underline;
+  }
+
+  /* Модальное окно "О программе" */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 15px;
+  }
+
+  .modal-box {
+    background: #14151e;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    padding: 22px 24px;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
+    position: relative;
+  }
+
+  .modal-box h3 {
+    color: var(--neon-cyan);
+    font-size: 1.15rem;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .modal-box p, .modal-box li {
+    font-size: 0.88rem;
+    color: var(--text-main);
+    line-height: 1.5;
+    margin-bottom: 9px;
+  }
+
+  .modal-box ul {
+    padding-left: 18px;
+    margin-bottom: 14px;
+  }
+
+  .author-block {
+    background: rgba(255, 0, 85, 0.1);
+    border: 1px solid rgba(255, 0, 85, 0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .author-block a {
+    color: var(--neon-cyan);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .author-block a:hover {
+    text-decoration: underline;
+  }
+
+  .close-modal {
+    background: var(--neon-pink);
+    color: #fff;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.84rem;
+    float: right;
+  }
+
+  .disclaimer {
+    margin-top: 10px;
+    max-width: 1060px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="condom-pack">
+  <div class="foil-glare"></div>
+  <div class="serrated-edge"></div>
+
+  <div class="pack-inner">
+    <header>
+      <div class="brand-title">
+        <span class="xxx-badge">XXX</span>
+        <div>
+          <h1>Latex Lab Pro</h1>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Калькулятор посадки и характеристик защиты</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a href="#about" class="about-link" id="openAboutBtn">ℹ️ О программе</a>
+        <div class="pack-meta">
+          ISO 4074 TESTED<br>
+          ELECTRONICALLY CHECKED
+        </div>
+      </div>
+    </header>
+
+    <div class="main-workspace">
+      <!-- ЛЕВАЯ ЧАСТЬ: ВВОД ДАННЫХ -->
+      <div class="left-inputs">
+        <div class="section-box">
+          <div class="section-title">
+            <span>01. Габариты и физиология</span>
+            <span>📏</span>
+          </div>
+
+          <div class="two-col-mini">
+            <div class="control-group">
+              <label for="lengthRange">
+                <span>Длина</span>
+                <span class="val-display" id="lengthVal">15.5 см</span>
+              </label>
+              <input type="range" id="lengthRange" min="8" max="26" step="0.5" value="15.5">
+              <div class="sub-hint">
+                <span>8 см</span>
+                <span>26 см</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="girthRange">
+                <span>Толщина (обхват)</span>
+                <span class="val-display" id="girthVal">11.8 см</span>
+              </label>
+              <input type="range" id="girthRange" min="8.0" max="17.5" step="0.1" value="11.8">
+              <div class="sub-hint">
+                <span>Ø <b id="diamHint">3.76 см</b></span>
+                <span>17.5 см</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-mini" style="margin-top: 8px;">
+            <div class="control-group">
+              <label for="sensitivitySelect">Темп и чувствительность</label>
+              <select id="sensitivitySelect">
+                <option value="standard">Стандарт (баланс)</option>
+                <option value="low">Макс. ощущения (тонкие)</option>
+                <option value="high">Продление (анестетик)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="allergySelect">Материал / Аллергия</label>
+              <select id="allergySelect">
+                <option value="no">Латекс (без аллергии)</option>
+                <option value="yes">Без латекса (полиизопрен)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>02. Сценарий, ориентация и опции</span>
+            <span>🔥</span>
+          </div>
+
+          <div class="two-col-mini">
+            <div class="control-group">
+              <label for="sexTypeSelect">Вид секса</label>
+              <select id="sexTypeSelect">
+                <option value="vaginal">Вагинальный</option>
+                <option value="anal">Анальный</option>
+                <option value="oral">Оральный</option>
+                <option value="masturbation">Соло / Мастурбация</option>
+                <option value="toys">Секс-игрушки</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="orientationSelect">Ориентация / формат</label>
+              <select id="orientationSelect">
+                <option value="hetero">Гетеро (М + Ж)</option>
+                <option value="gay">Гей / МСМ (М + М)</option>
+                <option value="bi">Би / Пан / Свободный</option>
+                <option value="lesbian">Лесби / Фем (девайсы)</option>
+                <option value="queer">Квир / Другое</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group" style="margin-top: 8px;">
+            <label>Дополнительные свойства</label>
+            <div class="chip-group" id="extrasGroup">
+              <div class="chip" data-extra="ribbed">Ребра и точки</div>
+              <div class="chip" data-extra="warming">Согревающий</div>
+              <div class="chip" data-extra="cooling">Охлаждающий</div>
+              <div class="chip" data-extra="xlube">Двойная смазка</div>
+              <div class="chip" data-extra="vegan">Vegan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ПРАВАЯ ЧАСТЬ: ВЫВОД РЕЗУЛЬТАТА -->
+      <div class="result-card">
+        <div>
+          <div class="result-header">
+            <h2>Идеальная спецификация</h2>
+            <div class="size-tag" id="resSizeBadge">SIZE: M • 53 ММ</div>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-item">
+              <div class="spec-label">Номинальная ширина</div>
+              <div class="spec-value" id="resWidth">53 мм</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label">Мин. длина изделия</div>
+              <div class="spec-value" id="resLength">от 180 мм</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label">Материал и толщина</div>
+              <div class="spec-value" id="resMaterial">Латекс, 0.06 мм</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label">Смазка и текстура</div>
+              <div class="spec-value" id="resLube">Силиконовая, гладкая</div>
+            </div>
+          </div>
+
+          <div class="verdict-box" id="resVerdict">
+            <strong>Вердикт XXX Lab:</strong> Классическая посадка без пережимания сосудов.
+          </div>
+
+          <div class="warning-alert" id="resWarning"></div>
+        </div>
+
+        <div class="visual-condom-wrap">
+          <div class="visual-caption">Схема пропорций изделия</div>
+          <div class="condom-svg-container">
+            <svg id="condomSvg" width="100%" height="54" viewBox="0 0 400 56">
+              <path id="svgTip" d="M 330,20 Q 352,20 352,28 Q 352,36 330,36" fill="rgba(0, 240, 255, 0.2)" stroke="#00f0ff" stroke-width="2"/>
+              <rect id="svgBody" x="60" y="12" width="270" height="32" rx="4" fill="rgba(255, 0, 85, 0.25)" stroke="#ff0055" stroke-width="2"/>
+              <rect id="svgRing" x="54" y="9" width="8" height="38" rx="4" fill="#ffd700"/>
+              <text id="svgLabel" x="195" y="32" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" letter-spacing="1">53 MM × 180 MM</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pack-footer">
+      <div>BATCH: #69-420-XXX | EXP: 2030-12 • PLAY SAFE & SMART</div>
+      <div>Автор проекта: <strong>Жека Гриб (Amen144spb)</strong> • <a href="https://github.com/Amen144spb" target="_blank" rel="noopener">github.com/Amen144spb</a></div>
+    </div>
+  </div>
+
+  <div class="serrated-edge bottom"></div>
+</div>
+
+<!-- Модальное окно с описанием программы -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal-box">
+    <button class="close-modal" id="closeAboutBtn">Закрыть ✕</button>
+    <h3>О программе XXX Latex Lab Pro</h3>
+    <p><strong>XXX Latex Lab Pro</strong> — шуточно оформленный, но математически точный симулятор подбора барьерной контрацепции и лубрикантов под анатомические параметры и конкретный сценарий.</p>
+    <ul>
+      <li><strong>Как считается размер (номинальная ширина):</strong> на пачках пишут не диаметр, а ширину сложенного пополам изделия в миллиметрах. Формула учитывает обхват (в мм) с коэффициентом комфортного натяжения <code>0.45</code> (около 10% утяжки, чтобы изделие не сползало и не передавливало сосуды).</li>
+      <li><strong>Учет сценария и ориентации:</strong> алгоритм проверяет совместимость смазок, толщины стенок и добавок (например, предупреждает, что анестетик при оральном сексе вызовет онемение у партнера, а силикон портит силиконовые игрушки).</li>
+      <li><strong>Приватность:</strong> калькулятор работает полностью локально в вашем браузере без отправки данных в интернет.</li>
+    </ul>
+    <div class="author-block">
+      Автор проекта: <strong>Жека Гриб (Amen144spb)</strong><br>
+      GitHub / Контакты: <a href="https://github.com/Amen144spb" target="_blank" rel="noopener">github.com/Amen144spb</a>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</div>
+
+<script>
+  const lengthRange = document.getElementById('lengthRange');
+  const girthRange = document.getElementById('girthRange');
+  const sensitivitySelect = document.getElementById('sensitivitySelect');
+  const allergySelect = document.getElementById('allergySelect');
+  const sexTypeSelect = document.getElementById('sexTypeSelect');
+  const orientationSelect = document.getElementById('orientationSelect');
+  const chips = document.querySelectorAll('.chip');
+
+  const lengthVal = document.getElementById('lengthVal');
+  const girthVal = document.getElementById('girthVal');
+  const diamHint = document.getElementById('diamHint');
+
+  const resSizeBadge = document.getElementById('resSizeBadge');
+  const resWidth = document.getElementById('resWidth');
+  const resLength = document.getElementById('resLength');
+  const resMaterial = document.getElementById('resMaterial');
+  const resLube = document.getElementById('resLube');
+  const resVerdict = document.getElementById('resVerdict');
+  const resWarning = document.getElementById('resWarning');
+
+  const svgBody = document.getElementById('svgBody');
+  const svgTip = document.getElementById('svgTip');
+  const svgRing = document.getElementById('svgRing');
+  const svgLabel = document.getElementById('svgLabel');
+
+  const aboutModal = document.getElementById('aboutModal');
+  document.getElementById('openAboutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    aboutModal.style.display = 'flex';
+  });
+  document.getElementById('closeAboutBtn').addEventListener('click', () => {
+    aboutModal.style.display = 'none';
+  });
+  aboutModal.addEventListener('click', (e) => {
+    if (e.target === aboutModal) aboutModal.style.display = 'none';
+  });
+
+  let selectedExtras = new Set();
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const val = chip.getAttribute('data-extra');
+      if (selectedExtras.has(val)) {
+        selectedExtras.delete(val);
+        chip.classList.remove('active');
+      } else {
+        selectedExtras.add(val);
+        chip.classList.add('active');
+      }
+      calculate();
+    });
+  });
+
+  function calculate() {
+    const lenCm = parseFloat(lengthRange.value);
+    const girthCm = parseFloat(girthRange.value);
+    const diamCm = (girthCm / Math.PI).toFixed(2);
+
+    lengthVal.textContent = lenCm.toFixed(1) + ' см';
+    girthVal.textContent = girthCm.toFixed(1) + ' см';
+    diamHint.textContent = diamCm + ' см';
+
+    const girthMm = girthCm * 10;
+    let nominalWidth = Math.round(girthMm * 0.45);
+    if (nominalWidth < 45) nominalWidth = 45;
+    if (nominalWidth > 72) nominalWidth = 72;
+
+    let sizeCode = 'M (Classic)';
+    if (nominalWidth <= 49) sizeCode = 'XS / S (Snug)';
+    else if (nominalWidth <= 52) sizeCode = 'S / M (Slim)';
+    else if (nominalWidth <= 55) sizeCode = 'M (Classic)';
+    else if (nominalWidth <= 58) sizeCode = 'L (Comfort)';
+    else if (nominalWidth <= 64) sizeCode = 'XL (King Size)';
+    else sizeCode = 'XXL (Magnum)';
+
+    let recLengthMm = Math.max(170, Math.round(lenCm * 10 + 25));
+
+    const sexType = sexTypeSelect.value;
+    const orientation = orientationSelect.value;
+    const sens = sensitivitySelect.value;
+    const allergy = allergySelect.value;
+
+    let material = allergy === 'yes' ? 'Полиизопрен' : 'Латекс';
+    let thickness = '0.06 мм (стандарт)';
+
+    if (sexType === 'anal') {
+      thickness = '0.08 мм (Extra Safe)';
+    } else if (sens === 'low') {
+      thickness = allergy === 'yes' ? '0.02 мм (ультратонкие)' : '0.045 мм (Ultra Thin)';
+    } else if (sens === 'high') {
+      thickness = '0.065 мм + бензокаин';
+    }
+
+    let lubeParts = [];
+    if (sexType === 'oral') {
+      lubeParts.push('Водная с вкусом/ароматом');
+    } else if (sexType === 'anal') {
+      lubeParts.push('Обильная силиконовая + доп. гель');
+    } else if (sexType === 'toys') {
+      lubeParts.push('Строго водная (для защиты игрушек)');
+    } else if (sexType === 'masturbation') {
+      lubeParts.push('Обильная силиконовая/водная');
+    } else {
+      lubeParts.push('Силиконовая, гладкая');
+    }
+
+    if (selectedExtras.has('ribbed')) lubeParts.push('ребра/точки');
+    if (selectedExtras.has('warming')) lubeParts.push('согревающая');
+    if (selectedExtras.has('cooling')) lubeParts.push('охлаждающая');
+    if (selectedExtras.has('xlube')) lubeParts.push('2X смазки');
+    if (selectedExtras.has('vegan')) lubeParts.push('Vegan');
+
+    let warnings = [];
+    if (sexType === 'anal' && sens === 'low') {
+      warnings.push('⚠️ Для анального формата ультратонкие не рекомендуются — выше риск разрыва.');
+    }
+    if (sexType === 'oral' && sens === 'high') {
+      warnings.push('⚠️ Бензокаин при оральном сексе вызовет онемение языка у партнера!');
+    }
+    if (sexType === 'oral' && (selectedExtras.has('warming') || selectedExtras.has('cooling'))) {
+      warnings.push('⚠️ Согревающие/охлаждающие гели жгут слизистую при оральном контакте.');
+    }
+    if (nominalWidth >= 60) {
+      warnings.push('📏 Стандарт (52–54 мм) будет сильно жать. Ищите линейки XL / My.Size 60+ мм.');
+    } else if (nominalWidth <= 49) {
+      warnings.push('📏 Стандарт (54 мм) может сползать. Ищите модели Close Fit 47–49 мм.');
+    }
+
+    let verdictText = '';
+    if (orientation === 'gay' && sexType === 'anal') {
+      verdictText = 'Для МСМ и анального формата важны точная ширина (чтобы не сползал) и усиленные стенки с обильной смазкой.';
+    } else if (orientation === 'lesbian' || sexType === 'toys') {
+      verdictText = 'Гигиеничный барьер для девайсов: упрощает уход, защищает микрофлору и позволяет безопасно менять зоны.';
+    } else if (sexType === 'masturbation') {
+      verdictText = '«Пош-пак» (соло в презервативе) — минимум уборки после финиша и удобный тест посадки нового размера.';
+    } else if (sexType === 'oral') {
+      verdictText = 'Главное — отсутствие горечи латекса и талька. Идеальны ароматизированные или полиизопреновые модели.';
+    } else {
+      verdictText = `Оптимальная посадка по обхвату (${girthCm} см) с запасом по длине — не скатывается и не пережимает сосуды.`;
+    }
+
+    resSizeBadge.textContent = `SIZE: ${sizeCode} • ${nominalWidth} ММ`;
+    resWidth.textContent = `${nominalWidth} мм (обхват ${girthCm} см)`;
+    resLength.textContent = `от ${recLengthMm} мм`;
+    resMaterial.textContent = `${material}, ${thickness}`;
+    resLube.textContent = lubeParts.join(' + ');
+    resVerdict.innerHTML = `<strong>Вердикт XXX Lab:</strong> ${verdictText}`;
+
+    if (warnings.length > 0) {
+      resWarning.style.display = 'block';
+      resWarning.innerHTML = warnings.join('<br>');
+    } else {
+      resWarning.style.display = 'none';
+    }
+
+    const visualWidthPx = Math.min(280, Math.max(110, (lenCm / 26) * 270));
+    const visualHeightPx = Math.min(44, Math.max(18, ((nominalWidth - 40) / 32) * 28 + 18));
+    const startX = 60;
+    const centerY = 28;
+    const topY = centerY - visualHeightPx / 2;
+
+    svgBody.setAttribute('x', startX);
+    svgBody.setAttribute('y', topY);
+    svgBody.setAttribute('width', visualWidthPx);
+    svgBody.setAttribute('height', visualHeightPx);
+
+    svgRing.setAttribute('x', startX - 5);
+    svgRing.setAttribute('y', topY - 3);
+    svgRing.setAttribute('height', visualHeightPx + 6);
+
+    const tipX = startX + visualWidthPx;
+    svgTip.setAttribute('d', `M ${tipX},${centerY - 7} Q ${tipX + 20},${centerY - 7} ${tipX + 20},${centerY} Q ${tipX + 20},${centerY + 7} ${tipX},${centerY + 7}`);
+
+    svgLabel.setAttribute('x', startX + visualWidthPx / 2);
+    svgLabel.textContent = `${nominalWidth} MM × ${recLengthMm} MM`;
+  }
+
+  [lengthRange, girthRange, sensitivitySelect, allergySelect, sexTypeSelect, orientationSelect].forEach(el => {
+    el.addEventListener('input', calculate);
+    el.addEventListener('change', calculate);
+  });
+
+  calculate();
+</script>
+
+</body>
+</html>
